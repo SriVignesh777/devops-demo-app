@@ -17,3 +17,9 @@ __pycache__/
 
 # Operating system files
 .DS_Store
+
+# Test and coverage artifacts
+.coverage
+coverage.xml
+htmlcov/
+reports/

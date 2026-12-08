@@ -1,0 +1,27 @@
+# Git repository
+.git/
+
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Test and coverage files
+tests/
+reports/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local environment and IDE files
+.env
+.vscode/
+.idea/
+
+# Jenkins and local patch files
+Jenkinsfile
+*.patch
