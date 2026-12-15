@@ -20,7 +20,7 @@ pipeline {
         AWS_REGION = 'ap-southeast-2'
 
         // Replace with your actual AWS account ID.
-        AWS_ACCOUNT_ID = 'YOUR_AWS_ACCOUNT_ID'
+        AWS_ACCOUNT_ID = '517353742143'
 
         // Name of the AWS ECR repository.
         ECR_REPOSITORY = 'devops-demo-app'
