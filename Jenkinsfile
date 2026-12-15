@@ -37,9 +37,6 @@ pipeline {
         // Name of your AWS EKS cluster.
         EKS_CLUSTER_NAME = 'YOUR_EKS_CLUSTER_NAME'
 
-        // Jenkins credential ID for AWS access keys.
-        AWS_CREDENTIALS = 'aws-credentials'
-
     }
 
 
@@ -218,36 +215,29 @@ pipeline {
 
             steps {
 
-                // Load AWS credentials securely from Jenkins.
-                withCredentials([usernamePassword(
-                    credentialsId: "${AWS_CREDENTIALS}",
-                    usernameVariable: 'AWS_ACCESS_KEY_ID',
-                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
-                )]) {
 
-                    // Authenticate Docker with AWS ECR.
-                    sh """
-                        aws ecr get-login-password \
-                        --region ${AWS_REGION} |
-                        docker login \
-                        --username AWS \
-                        --password-stdin ${ECR_REGISTRY}
-                    """
+                // Authenticate Docker with AWS ECR.
+                sh """
+                    aws ecr get-login-password \
+                    --region ${AWS_REGION} |
+                    docker login \
+                    --username AWS \
+                    --password-stdin ${ECR_REGISTRY}
+                """
 
-                    // Tag the local Docker image for ECR.
-                    sh """
-                        docker tag \
-                        ${IMAGE_NAME}:${IMAGE_TAG} \
-                        ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
-                    """
+                // Tag the local Docker image for ECR.
+                sh """
+                    docker tag \
+                    ${IMAGE_NAME}:${IMAGE_TAG} \
+                    ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+                """
 
-                    // Push the image to AWS ECR.
-                    sh """
-                        docker push \
-                        ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
-                    """
+                // Push the image to AWS ECR.
+                sh """
+                    docker push \
+                    ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+                """
 
-                }
 
             }
         }
@@ -258,41 +248,39 @@ pipeline {
         // ====================================================
 
         stage('Deploy to AWS EKS') {
+            when {
+                expression {
+                    env.EKS_CLUSTER_NAME != 'YOUR_EKS_CLUSTER_NAME'
+                }
+            }
 
             steps {
 
-                // Retrieve AWS credentials securely.
-                withCredentials([usernamePassword(
-                    credentialsId: "${AWS_CREDENTIALS}",
-                    usernameVariable: 'AWS_ACCESS_KEY_ID',
-                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
-                )]) {
 
-                    // Configure kubectl to communicate with EKS.
-                    sh """
-                        aws eks update-kubeconfig \
-                        --region ${AWS_REGION} \
-                        --name ${EKS_CLUSTER_NAME}
-                    """
+                // Configure kubectl to communicate with EKS.
+                sh """
+                    aws eks update-kubeconfig \
+                    --region ${AWS_REGION} \
+                    --name ${EKS_CLUSTER_NAME}
+                """
 
-                    // Apply Kubernetes Deployment and Service manifests.
-                    sh 'kubectl apply -f k8s/'
+                // Apply Kubernetes Deployment and Service manifests.
+                sh 'kubectl apply -f k8s/'
 
-                    // Update the Deployment to use our new ECR image.
-                    sh """
-                        kubectl set image \
-                        deployment/devops-demo-app \
-                        devops-demo-app=${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
-                    """
+                // Update the Deployment to use our new ECR image.
+                sh """
+                    kubectl set image \
+                    deployment/devops-demo-app \
+                    devops-demo-app=${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+                """
 
-                    // Wait for the Kubernetes Deployment to become ready.
-                    sh """
-                        kubectl rollout status \
-                        deployment/devops-demo-app \
-                        --timeout=180s
-                    """
+                // Wait for the Kubernetes Deployment to become ready.
+                sh """
+                    kubectl rollout status \
+                    deployment/devops-demo-app \
+                    --timeout=180s
+                """
 
-                }
 
             }
         }
