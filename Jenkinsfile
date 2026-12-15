@@ -35,7 +35,7 @@ pipeline {
         IMAGE_TAG = "${BUILD_NUMBER}"
 
         // Name of your AWS EKS cluster.
-        EKS_CLUSTER_NAME = 'YOUR_EKS_CLUSTER_NAME'
+        EKS_CLUSTER_NAME = 'devops-demo-cluster'
 
     }
 
