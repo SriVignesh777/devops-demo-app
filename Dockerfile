@@ -15,7 +15,7 @@ WORKDIR /app
 COPY requirements.txt .
 
 # Install application dependencies without retaining pip cache.
-RUN pip install --no-cache-dir -r requirements.txt
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir --upgrade "msgpack>=1.2.3" "setuptools>=78.1.1" "urllib3>=2.8.0"
 
 # Copy the Flask application into the container.
 COPY app/ ./app/

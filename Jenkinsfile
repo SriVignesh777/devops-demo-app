@@ -195,6 +195,7 @@ pipeline {
                 // Build a Docker image from the Dockerfile.
                 sh """
                     docker build \
+                    --pull --no-cache \
                     -t ${IMAGE_NAME}:${IMAGE_TAG} \
                     -t ${IMAGE_NAME}:latest \
                     .
