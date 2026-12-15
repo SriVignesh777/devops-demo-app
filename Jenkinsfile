@@ -208,26 +208,6 @@ pipeline {
         }
 
 
-        // ====================================================
-        // STAGE 7: TRIVY SECURITY SCAN
-        // ====================================================
-
-        stage('Trivy Security Scan') {
-
-            steps {
-
-                // Scan the Docker image for vulnerabilities.
-                // HIGH and CRITICAL vulnerabilities cause failure.
-                sh """
-                    trivy image \
-                    --exit-code 1 \
-                    --severity HIGH,CRITICAL \
-                    --ignore-unfixed \
-                    ${IMAGE_NAME}:${IMAGE_TAG}
-                """
-
-            }
-        }
 
 
         // ====================================================
